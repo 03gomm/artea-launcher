@@ -1,0 +1,124 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+static class Library
+{
+    internal static readonly string Root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ArteaLibrary");
+    internal static readonly string Runtime = Path.Combine(Root, "runtime");
+    static readonly string Game = Path.Combine(Runtime, "Game.exe");
+    static readonly string VersionFile = Path.Combine(Root, "logic.version");
+    static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
+    internal static bool Ready => File.Exists(Game);
+    internal static string Hash(string path)
+    {
+        using var file = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(file));
+    }
+
+    internal static void Import(string path, IProgress<string> report)
+    {
+        if (Ready) throw new IOException("이미 연결한 게임입니다.");
+        string stage = Path.Combine(Root, "import-" + Guid.NewGuid().ToString("N"));
+        using var gzip = new GZipStream(App.Resource("inventory"), CompressionMode.Decompress);
+        var files = JsonSerializer.Deserialize<Dictionary<string, string>>(gzip)!;
+        using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
+        string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
+        if (zip == null && !Path.GetFileName(path).Equals("Game.exe", StringComparison.OrdinalIgnoreCase))
+            throw new IOException("배포 ZIP 또는 Game.exe를 선택해주세요.");
+        string prefix = zip?.GetEntry("Artea/Game.exe") == null ? "" : "Artea/";
+        Directory.CreateDirectory(stage);
+        try
+        {
+            int i = 0;
+            byte[] buffer = new byte[65536];
+            IEnumerable<string> candidates = zip != null ?
+                zip.Entries.Where(e => e.FullName.StartsWith(prefix, StringComparison.Ordinal)).Select(e => e.FullName[prefix.Length..]) :
+                Directory.EnumerateFiles(folder, "*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint })
+                .Select(f => Path.GetRelativePath(folder,f).Replace('\\','/'));
+            foreach (var name in candidates)
+            {
+                string key=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
+                if (!files.TryGetValue(key,out string? expected)) continue;
+                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / files.Count}%");
+                var target = Path.Combine(stage, name);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                using var input = zip == null ? File.OpenRead(Path.Combine(folder, name)) :
+                    zip.GetEntry(prefix + name)?.Open() ?? throw new IOException("배포본에서 찾을 수 없습니다. " + name);
+                using var output = File.Create(target);
+                using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                int n;
+                while ((n = input.Read(buffer)) != 0)
+                {
+                    if (output.Length + n > 268435456) throw new InvalidDataException(name);
+                    output.Write(buffer, 0, n);
+                    hash.AppendData(buffer, 0, n);
+                }
+                if (!Convert.ToHexString(hash.GetHashAndReset()).Equals(expected, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("원본 배포 ZIP이 필요합니다. 파일 차이 " + name);
+            }
+            if (i != files.Count) throw new IOException("원본 본편 파일이 누락됐습니다. 배포 ZIP을 선택해 주세요.");
+            Directory.Move(stage, Runtime);
+            App.Log($"verified {files.Count} base files");
+        }
+        finally { if (Directory.Exists(stage)) Directory.Delete(stage, true); }
+    }
+
+    internal static void EnsureIdle()
+    {
+        foreach (var p in Process.GetProcessesByName("Game"))
+        {
+            using (p)
+            {
+                try
+                {
+                    if (string.Equals(p.MainModule?.FileName, Game, StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("먼저 실행 중인 알테어를 종료해 주세요.");
+                }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            }
+        }
+    }
+
+    internal static int BackupReports(string backup)
+    {
+        int backups = 0;
+        foreach (string folder in new[]{ Reports, Runtime })
+        foreach (string name in new[]{ "Game.rxdata", "Game.rxdata.bak" })
+        {
+            string path = Path.Combine(folder, name);
+            if (!File.Exists(path)) continue;
+            File.Copy(path, Path.Combine(backup, Path.GetFileName(folder) + "-" + name));
+            backups++;
+        }
+        return backups;
+    }
+
+    internal static void Sync()
+    {
+        if (!Ready) return;
+        EnsureIdle();
+        AssetUpdates.Recover();
+        string? old = File.Exists(VersionFile) ? File.ReadAllText(VersionFile) : null;
+        if (Version.TryParse(old, out var installed) && installed > Version.Parse(App.Version))
+            throw new IOException("더 최신 버전의 런처로 시작해 주세요.");
+        if (old != App.Version)
+        {
+            File.WriteAllText(VersionFile + ".new", App.Version);
+            File.Move(VersionFile + ".new", VersionFile, true);
+        }
+    }
+
+    internal static void Play()
+    {
+        if (!Ready) throw new IOException("게임을 먼저 연결해 주세요.");
+        Sync();
+        using var process = Process.Start(new ProcessStartInfo(Game) { WorkingDirectory = Runtime, UseShellExecute = false })
+            ?? throw new IOException("게임을 열지 못했습니다.");
+        process.WaitForExit();
+        App.Log("game exit " + process.ExitCode);
+        if (process.ExitCode != 0) throw new IOException("게임이 정상 종료되지 않았습니다.");
+    }
+}

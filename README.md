@@ -1,0 +1,33 @@
+# Artea Launcher
+
+알테어 Windows 런처는 이미 가지고 있는 본편을 확인하고, 실행 전에 변경된 파일만 다운로드합니다. 이 저장소는 런처만 MIT 라이선스로 공개합니다. 게임 본편과 게임 패치, 이미지, 음악, 개인 리포트는 포함하지 않습니다.
+
+**[설치 파일 받기](https://github.com/03gomm/artea-launcher/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)**
+
+## 처음 설치할 때
+
+1. Windows 64비트 PC에서 게임을 종료하세요. 원본 배포 ZIP(2026-12-18)을 준비하세요. 런처만으로는 게임을 설치할 수 없습니다.
+2. 릴리스의 **ArteaDesktop-win-Setup.exe**를 실행하세요. .NET Desktop Runtime 10(x64)이 필요합니다. 현재 설치 파일은 Windows 게시자 서명이 없습니다. 보안 프로그램이 차단하면 설치를 중지하고 표시된 내용을 확인하세요.
+3. 시작 메뉴에서 **알테어 → 기존 게임 연결**을 누르세요. 배포 ZIP이나 원본을 푼 폴더의 Game.exe를 선택하세요. 파일이 다르면 기존에 받은 ZIP을 선택하세요.
+4. **게임 시작 → 이어하기**를 누르세요. 처음 플레이하면 새 게임을 선택하세요.
+
+## 이미 설치했다면
+
+- 기존 1.0.1 이상 런처를 닫았다가 시작 메뉴에서 다시 여세요. 별도 설치 없이 자동으로 업데이트합니다. 이전 폴더의 Game.exe를 직접 열면 자동 업데이트가 동작하지 않습니다.
+- 별명은 게임 메뉴에서 **포켓몬 → 원하는 포켓몬 → 별명 짓기** 순으로 바꿉니다. Enter로 결정하고 Esc로 취소합니다. Backspace로 한 글자, Del로 전체를 지웁니다. 빈칸에서 결정하면 원래 이름으로 돌아갑니다.
+- 다운로드가 중단되면 인터넷 연결을 확인하고 다시 실행하세요. 최신 버전을 확인할 수 없을 때는 기존 설치 파일로 플레이할 수 있습니다.
+
+## 저장 위치와 제거
+
+게임은 같은 Windows 계정의 `%APPDATA%\Artea - Marmo\Game.rxdata`를 사용합니다. 다른 PC로 옮기기 전 게임을 종료하고 이 파일을 직접 백업하세요. 클라우드 세이브는 지원하지 않습니다.
+
+- 설치 시 시작 메뉴 바로가기와 `%LOCALAPPDATA%\ArteaDesktop`이 생성됩니다. 연결한 게임은 `%LOCALAPPDATA%\ArteaLibrary\runtime`으로 따로 복사됩니다. 업데이트 전 백업은 `ArteaLibrary\backups`에 있습니다.
+- 제거하려면 Windows 설정 → 앱 → 설치된 앱에서 알테어를 찾아 제거하세요. 게임 복사본 및 백업은 별도로 남습니다. 보관할 파일이 있는지 확인한 다음 필요할 때 직접 정리하세요.
+
+## Build from source
+
+Use Windows x64, .NET 10 SDK and PowerShell 7. Run `./Build.ps1` in a fresh checkout. The script restores locked NuGet packages, publishes the launcher and packages an unsigned installer with Velopack. No game or private key is needed to build. To verify a release, check out its matching tag. Only the publisher prepares the separate update feeds.
+
+The launcher verifies signed update metadata and checks payload hashes. Its inventory contains SHA-256 fingerprints of file paths and contents only. The optional game installation and the game's runtime patches are distributed separately by the [game update channel](https://github.com/03gomm/artea-updates) and are outside the scope of this repository's license. The application is a new independent project. It is not endorsed by SignPath.
+
+See [LICENSE](LICENSE) and [third-party notices](THIRD-PARTY-NOTICES.txt).

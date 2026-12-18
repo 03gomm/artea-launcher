@@ -1,0 +1,5 @@
+# Privacy policy
+
+Artea Launcher does not collect analytics, send crash reports, or upload game files, names, saves or backups. Opening the launcher checks update lists on GitHub and requests required downloads. These HTTPS requests expose normal network metadata, including IP address, request time and requested version or file, to GitHub and its delivery providers. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Velopack handles installation and updates. If a required Microsoft runtime is missing, setup may request its installation. See the [Microsoft privacy statement](https://privacy.microsoft.com/privacystatement).
+
+Import, verification, backups and diagnostic logs are local to the Windows account. Do not post personal files, full local paths or unredacted logs to public issues. This policy applies to the launcher only. Contact the maintainer through [GitHub issues](https://github.com/03gomm/artea-launcher/issues).

@@ -1,0 +1,204 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+static class AssetUpdates
+{
+    internal record Entry(string Path, string Sha256, long Size, int Release);
+    internal record Index(string AppId, int Revision, string MinLauncher, Entry[] Files);
+    record Change(string Name, bool Existed);
+    record Pending(string Backup, Change[] Changes);
+    const string Repo = "03gomm/artea-updates";
+    // Pinned game dependencies are distributed separately from this project.
+    // The signed art catalog may never provide or override executable code.
+    static readonly Entry[] GameFiles = [
+        new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
+        new("Data/ArteaDeparture.rb", "d7ab464b6b9df151839e635d12d29e5730d0d6d3fe11f6af2d134a8f2f8df0c6", 58117, 0),
+        new("Data/ArteaRegions.rb", "fa11cb56fd83ac90397f6b5e079b10628a03dfde8308257c94103eedd54785f9", 1574, 0)
+    ];
+    static string State => Path.Combine(Library.Root, "assets.signed.json");
+    static string Journal => Path.Combine(Library.Root, "assets.pending.json");
+    static readonly HttpClient Web = new() { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 8388608 };
+
+    internal static byte[] SignedBody(byte[] envelope)
+    {
+        using var doc = JsonDocument.Parse(envelope);
+        byte[] body = doc.RootElement.GetProperty("body").GetBytesFromBase64();
+        byte[] sig = doc.RootElement.GetProperty("sig").GetBytesFromBase64();
+        using var rsa = RSA.Create();
+        using var key = new StreamReader(App.Resource("public-key"));
+        rsa.FromXmlString(key.ReadToEnd());
+        if (!rsa.VerifyData(body, sig, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+            throw new CryptographicException("업데이트 서명이 일치하지 않습니다.");
+        return body;
+    }
+
+    static string Target(string name)
+    {
+        bool ok = Regex.IsMatch(name, @"\A(?:Graphics/.+\.(?:png|bmp|jpg|jpeg|gif)|Audio/.+\.(?:ogg|wav|mp3|mid|midi|flac)|Fonts/[^/]+\.(?:ttf|otf|txt)|Data/(?:Map\d{3,}|MapInfos|Actors|Animations|Armors|Classes|CommonEvents|Enemies|Items|PkmnAnimations|Skills|States|System|Tilesets|Troops|Weapons)\.rxdata|Data/[A-Za-z0-9_-]+\.dat|Data/Artea[A-Za-z0-9_-]+\.bin|CREDITS-[A-Za-z0-9_-]+\.md)\z", RegexOptions.IgnoreCase|RegexOptions.CultureInvariant);
+        if ((!ok && !GameFiles.Any(g => g.Path == name)) || name.Contains('\\')) throw new InvalidDataException("지원하지 않는 파일입니다.");
+        string full = Library.Runtime;
+        foreach (string part in name.Split('/'))
+        {
+            if (part.Length == 0 || part.StartsWith('.') || part.EndsWith('.') || part.Trim() != part ||
+                part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                Regex.IsMatch(part, @"^(?:CON|AUX|NUL|PRN|COM[1-9]|LPT[1-9])(?:\.|$)", RegexOptions.IgnoreCase))
+                throw new InvalidDataException("경로 오류");
+            full = Path.Combine(full, part);
+            if ((File.Exists(full) || Directory.Exists(full)) && File.GetAttributes(full).HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException("연결된 경로는 갱신할 수 없습니다.");
+        }
+        return full;
+    }
+
+    static Index Read(byte[] raw)
+    {
+        var index = JsonSerializer.Deserialize<Index>(SignedBody(raw))!;
+        if (index.AppId != "ArteaAssets/1" || index.Revision < 1 || index.Files.Length > 30000 ||
+            Version.Parse(index.MinLauncher) > Version.Parse(App.Version))
+            throw new InvalidDataException("새 런처가 필요합니다.");
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in index.Files)
+        {
+            if (e.Path.EndsWith(".rb",StringComparison.OrdinalIgnoreCase) || !seen.Add(Target(e.Path)) || e.Size is < 0 or > 268435456 || e.Release < 1 || e.Release > index.Revision ||
+                (e.Size == 0 ? e.Sha256 != "" : !Regex.IsMatch(e.Sha256, @"\A[0-9a-f]{64}\z")))
+                throw new InvalidDataException("에셋 목록 오류");
+        }
+        return index;
+    }
+
+    static void Atomic(string path, byte[] bytes)
+    {
+        var temp = path + ".new";
+        File.WriteAllBytes(temp, bytes);
+        File.Move(temp, path, true);
+    }
+
+    internal static void Recover()
+    {
+        if (!File.Exists(Journal)) return;
+        var pending = JsonSerializer.Deserialize<Pending>(File.ReadAllBytes(Journal))!;
+        if (!Guid.TryParseExact(pending.Backup, "N", out _)) throw new InvalidDataException();
+        string backup = Path.Combine(Library.Root, "backups", pending.Backup);
+        foreach (var c in pending.Changes.Reverse())
+        {
+            string path = Target(c.Name);
+            if (c.Existed)
+            {
+                string source=Path.Combine(backup,c.Name);
+                if (!File.Exists(path) || Library.Hash(source)!=Library.Hash(path)) File.Copy(source,path,true);
+            }
+            else if (File.Exists(path)) File.Delete(path);
+        }
+        string state = Path.Combine(backup, "previous.signed.json");
+        if (File.Exists(state)) Atomic(State, File.ReadAllBytes(state));
+        else File.Delete(State);
+        File.Delete(Journal);
+        App.Log("restored previous assets");
+    }
+
+    static async Task Fetch(HttpClient client, Entry e, string output)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+        var token = timeout.Token;
+        string url = e.Release == 0 ?
+            $"https://github.com/{Repo}/releases/download/desktop-v{App.Version}/{Path.GetFileName(e.Path)}" :
+            $"https://github.com/{Repo}/releases/download/assets-r{e.Release}/{e.Sha256}.dat";
+        using var source = await client.GetStreamAsync(url, token);
+        await using var file = File.Create(output);
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var buf = new byte[65536];
+        long size = 0;
+        int n;
+        while ((n = await source.ReadAsync(buf, token)) > 0)
+        {
+            size += n;
+            if (size > e.Size) throw new InvalidDataException();
+            sha.AppendData(buf, 0, n);
+            await file.WriteAsync(buf.AsMemory(0,n), token);
+        }
+        if (size != e.Size || Convert.ToHexStringLower(sha.GetHashAndReset()) != e.Sha256)
+            throw new InvalidDataException("에셋 검증 실패");
+        App.Log($"verified {e.Path} {size} bytes");
+    }
+
+    internal static async Task Check(IProgress<string> progress, HttpClient? transport = null)
+    {
+        if (!Library.Ready) return;
+        Library.EnsureIdle();
+        Recover();
+        var client = transport ?? Web;
+        progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
+        byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
+        var index = Read(raw);
+        if (File.Exists(State))
+        {
+            var prior = File.ReadAllBytes(State);
+            var old = Read(prior);
+            if (index.Revision < old.Revision || (index.Revision == old.Revision && !SignedBody(raw).SequenceEqual(SignedBody(prior))))
+                throw new InvalidDataException("이전 배포 목록을 거부했습니다.");
+            if (old.Files.Select(x => x.Path).Except(index.Files.Select(x => x.Path),StringComparer.OrdinalIgnoreCase).Any())
+                throw new InvalidDataException("누적 변경 목록 누락");
+        }
+        var todo = new List<Entry>();
+        foreach (var e in index.Files.Concat(GameFiles))
+        {
+            string file = Target(e.Path);
+            if (File.Exists(file) ? e.Size == 0 || new FileInfo(file).Length != e.Size ||
+                !Library.Hash(file).Equals(e.Sha256,StringComparison.OrdinalIgnoreCase) : e.Size != 0) todo.Add(e);
+        }
+        App.Log($"assets r{index.Revision} pending {todo.Count}/{index.Files.Length + GameFiles.Length}");
+        if (todo.Count == 0)
+        {
+            if (!File.Exists(State) || !File.ReadAllBytes(State).SequenceEqual(raw)) Atomic(State, raw);
+            return;
+        }
+        var id = Guid.NewGuid().ToString("N");
+        var stage = Path.Combine(Library.Root, "stage-" + id);
+        var backup = Path.Combine(Library.Root, "backups", id);
+        Directory.CreateDirectory(stage);
+        try
+        {
+            int done=0;
+            foreach (var e in todo.Where(e => e.Size > 0))
+            {
+                progress.Report($"변경 파일 받는 중   {++done} / {todo.Count}");
+                string content = Path.Combine(stage, e.Sha256);
+                if (!File.Exists(content)) await Fetch(client,e,content);
+                string staged = Path.Combine(stage,"ready",e.Path);
+                Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
+                File.Copy(content, staged);
+            }
+            Library.EnsureIdle();
+            Directory.CreateDirectory(backup);
+            Library.BackupReports(backup);
+            if (File.Exists(State)) File.Copy(State, Path.Combine(backup, "previous.signed.json"));
+            var changes = todo.Select(e => new Change(e.Path,File.Exists(Target(e.Path)))).ToArray();
+            foreach (var c in changes.Where(c => c.Existed))
+            {
+                string path = Path.Combine(backup, c.Name);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.Copy(Target(c.Name), path);
+            }
+            Atomic(Journal, JsonSerializer.SerializeToUtf8Bytes(new Pending(id,changes)));
+            try
+            {
+                foreach (var e in todo)
+                {
+                    string file = Target(e.Path);
+                    if (e.Size == 0) File.Delete(file);
+                    else
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                        File.Move(Path.Combine(stage,"ready",e.Path),file,true);
+                    }
+                }
+                Atomic(State, raw);
+                File.Delete(Journal);
+            }
+            catch { Recover(); throw; }
+            App.Log($"assets r{index.Revision} applied {todo.Count}");
+        }
+        finally { if (Directory.Exists(stage)) Directory.Delete(stage,true); }
+    }
+}
