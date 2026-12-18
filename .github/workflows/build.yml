@@ -1,0 +1,33 @@
+name: Build Artea Launcher
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build launcher from locked sources
+        shell: pwsh
+        run: ./Build.ps1
+      - name: Check launcher-only package
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem publish -Recurse -File
+          if ($files.Where({ $_.Extension -notin @('.dll','.json','.exe') })) { throw 'Unexpected payload' }
+          Get-FileHash publish/Artea.exe,publish/Artea.dll,releases/ArteaDesktop-win-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artea-launcher-windows
+          if-no-files-found: error
+          path: |
+            publish/Artea.exe
+            publish/Artea.dll
+            releases/ArteaDesktop-win-Setup.exe
