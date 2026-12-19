@@ -83,12 +83,12 @@ sealed class Launcher : Form
             await Task.Run(Library.Sync);
             try { await Task.Run(() => App.Update(report, true)); }
             catch (Exception ex) { App.Log(ex.ToString()); return "업데이트 실패 · 기존 버전을 유지합니다. 반복되면 최신 설치본을 확인해 주세요."; }
-            return Library.Ready ? "게임 시작을 누르고 타이틀에서 이어하기를 선택하세요." : "아래 버튼을 누르고 기존 본편 ZIP이나 압축을 푼 폴더의 Game.exe를 선택하세요.";
+            return Library.Ready ? "게임 시작을 누르고 타이틀에서 이어하기를 선택하세요." : "전체 본편 ZIP 또는 압축을 푼 폴더의 Game.exe를 선택하세요.";
         });
         play.Click += async (_,_) => await Run(async report => {
             if (!Library.Ready)
             {
-                using var dialog = new OpenFileDialog { Filter = "알테어 본편|*.zip;Game.exe", Title = "기존 알테어 게임 연결" };
+                using var dialog = new OpenFileDialog { Filter = "알테어 본편|*.zip;Game.exe", Title = "알테어 전체 ZIP 또는 Game.exe 선택" };
                 if (dialog.ShowDialog(this) != DialogResult.OK) return "게임 연결을 취소했습니다.";
                 await Task.Run(() => { Library.Import(dialog.FileName, report); Library.Sync(); });
                 try { await Task.Run(() => AssetUpdates.Check(report)); }

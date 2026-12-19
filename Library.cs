@@ -11,6 +11,9 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105);
+    internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
+    static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
     {
         using var file = File.OpenRead(path);
@@ -22,7 +25,14 @@ static class Library
         if (Ready) throw new IOException("이미 연결한 게임입니다.");
         string stage = Path.Combine(Root, "import-" + Guid.NewGuid().ToString("N"));
         using var gzip = new GZipStream(App.Resource("inventory"), CompressionMode.Decompress);
-        var files = JsonSerializer.Deserialize<Dictionary<string, string>>(gzip)!;
+        var original = JsonSerializer.Deserialize<Dictionary<string, string>>(gzip)!;
+        // Never accept arbitrary mixtures of individual versions. A complete manifest must match.
+        var current = new Dictionary<string,string>(original);
+        foreach (var (key,hash) in Compat.Base104) current[key]=hash;
+        var patched = new Dictionary<string,string>(current);
+        foreach (var (key,hash) in Compat.Base105) patched[key]=hash;
+        var possible = new List<Dictionary<string,string>> {original,current,patched};
+        var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
         if (zip == null && !Path.GetFileName(path).Equals("Game.exe", StringComparison.OrdinalIgnoreCase))
@@ -39,9 +49,10 @@ static class Library
                 .Select(f => Path.GetRelativePath(folder,f).Replace('\\','/'));
             foreach (var name in candidates)
             {
-                string key=Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
-                if (!files.TryGetValue(key,out string? expected)) continue;
-                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / files.Count}%");
+                string key=Key(name);
+                if (!patched.ContainsKey(key)) continue;
+                if (!seen.Add(key)) throw new InvalidDataException("배포본에 중복된 파일이 있습니다. " + name);
+                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / patched.Count}%");
                 var target = Path.Combine(stage, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 using var input = zip == null ? File.OpenRead(Path.Combine(folder, name)) :
@@ -55,12 +66,13 @@ static class Library
                     output.Write(buffer, 0, n);
                     hash.AppendData(buffer, 0, n);
                 }
-                if (!Convert.ToHexString(hash.GetHashAndReset()).Equals(expected, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException("원본 배포 ZIP이 필요합니다. 파일 차이 " + name);
+                var digest=Convert.ToHexString(hash.GetHashAndReset());
+                possible.RemoveAll(m => !m.TryGetValue(key,out var expected) || !digest.Equals(expected,StringComparison.OrdinalIgnoreCase));
+                if (possible.Count==0) throw new InvalidDataException("본편과 패치 버전이 맞지 않습니다. " + name);
             }
-            if (i != files.Count) throw new IOException("원본 본편 파일이 누락됐습니다. 배포 ZIP을 선택해 주세요.");
+            if (!possible.Any(m=>m.Count==seen.Count)) throw new IOException("본편 파일이 누락됐습니다. 전체 배포 ZIP이나 압축을 푼 폴더의 Game.exe를 선택해 주세요.");
             Directory.Move(stage, Runtime);
-            App.Log($"verified {files.Count} base files");
+            App.Log($"verified {seen.Count} base files");
         }
         finally { if (Directory.Exists(stage)) Directory.Delete(stage, true); }
     }

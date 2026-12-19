@@ -13,10 +13,11 @@ static class AssetUpdates
     // The signed art catalog may never provide or override executable code.
     static readonly Entry[] GameFiles = [
         new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
-        new("Data/ArteaDeparture.rb", "d7ab464b6b9df151839e635d12d29e5730d0d6d3fe11f6af2d134a8f2f8df0c6", 58117, 0),
+        new("Data/ArteaDeparture.rb", "0a155e28a5f6edddb8e92af69756bad86262f73b39e8ec1a356d0c728ccda6a2", 60135, 0),
+        new("Data/ArteaGuide.rb", "4f52cedd31fd1de1b8e2f64ea74029b69b6162005a711f3e9b6036801a812000", 14145, 0),
         new("Data/ArteaLeague.rb", "a80d241b926243dc0113df1894a5dc6d02e903b66a9f9ec3bbe2ebe971ce8aff", 20713, 0),
         new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
-        new("Data/ArteaRegions.rb", "fa11cb56fd83ac90397f6b5e079b10628a03dfde8308257c94103eedd54785f9", 1574, 0)
+        new("Data/ArteaRegions.rb", "6f48f5366334a6923d3f2d645b84447ce2ab7b539c8bd3e702a774b9050eb25b", 1574, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
     static string Journal => Path.Combine(Library.Root, "assets.pending.json");
@@ -133,7 +134,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 2) throw new InvalidDataException("새 설산 지도 목록을 기다리고 있습니다. 잠시 후 다시 시도해 주세요.");
+        if (index.Revision < 3) throw new InvalidDataException("1.0.5 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
