@@ -11,7 +11,7 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
-    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106);
     internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
     static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
@@ -31,7 +31,9 @@ static class Library
         foreach (var (key,hash) in Compat.Base104) current[key]=hash;
         var patched = new Dictionary<string,string>(current);
         foreach (var (key,hash) in Compat.Base105) patched[key]=hash;
-        var possible = new List<Dictionary<string,string>> {original,current,patched};
+        var latest = new Dictionary<string,string>(patched);
+        foreach (var (key,hash) in Compat.Base106) latest[key]=hash;
+        var possible = new List<Dictionary<string,string>> {original,current,patched,latest};
         var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
@@ -50,9 +52,9 @@ static class Library
             foreach (var name in candidates)
             {
                 string key=Key(name);
-                if (!patched.ContainsKey(key)) continue;
+                if (!latest.ContainsKey(key)) continue;
                 if (!seen.Add(key)) throw new InvalidDataException("배포본에 중복된 파일이 있습니다. " + name);
-                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / patched.Count}%");
+                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / latest.Count}%");
                 var target = Path.Combine(stage, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 using var input = zip == null ? File.OpenRead(Path.Combine(folder, name)) :
@@ -71,7 +73,18 @@ static class Library
                 if (possible.Count==0) throw new InvalidDataException("본편과 패치 버전이 맞지 않습니다. " + name);
             }
             if (!possible.Any(m=>m.Count==seen.Count)) throw new IOException("본편 파일이 누락됐습니다. 전체 배포 ZIP이나 압축을 푼 폴더의 Game.exe를 선택해 주세요.");
-            Directory.Move(stage, Runtime);
+            // A new directory can briefly be busy just after a large import.
+            // Only retry sharing/lock errors and transient access-denied on Windows.
+            for (int attempt = 0; ; attempt++)
+            {
+                try { Directory.Move(stage, Runtime); break; }
+                catch (IOException ex) when (attempt < 6 && (ex.HResult & 0xffff) is 5 or 32 or 33
+                    && Directory.Exists(stage) && !Directory.Exists(Runtime))
+                {
+                    App.Log($"import busy, retry {attempt + 1}");
+                    Thread.Sleep(100 << attempt);
+                }
+            }
             App.Log($"verified {seen.Count} base files");
         }
         finally { if (Directory.Exists(stage)) Directory.Delete(stage, true); }

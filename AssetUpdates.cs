@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -13,11 +14,17 @@ static class AssetUpdates
     // The signed art catalog may never provide or override executable code.
     static readonly Entry[] GameFiles = [
         new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
-        new("Data/ArteaDeparture.rb", "0a155e28a5f6edddb8e92af69756bad86262f73b39e8ec1a356d0c728ccda6a2", 60135, 0),
-        new("Data/ArteaGuide.rb", "4f52cedd31fd1de1b8e2f64ea74029b69b6162005a711f3e9b6036801a812000", 14145, 0),
+        new("Data/ArteaDeparture.rb", "6f7dd10a1a43ad451fb8cb2492cdc76977bcf60daf049aea7b8ce0c188a4517f", 60828, 0),
+        new("Data/ArteaFieldExpansion.rb", "34994ee2a71a40bcc7cb35139debd333886dc7cae547ae1335d19329f18b0817", 5479, 0),
+        new("Data/ArteaGuide.rb", "6a9c960c074f7d812b4aa63c2bb1199b4e868583bc61e2033664a2edf5c26ca2", 15416, 0),
+        new("Data/ArteaKorean.rb", "966a609d5e44c5dd9deb534f610f8ffa4d48a7ef97b6a370742d4bccf2f8230b", 5537, 0),
         new("Data/ArteaLeague.rb", "a80d241b926243dc0113df1894a5dc6d02e903b66a9f9ec3bbe2ebe971ce8aff", 20713, 0),
         new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
-        new("Data/ArteaRegions.rb", "6f48f5366334a6923d3f2d645b84447ce2ab7b539c8bd3e702a774b9050eb25b", 1574, 0)
+        new("Data/ArteaPokegear.rb", "9fb16aca46cc599bef35b057f421af57537f27c96db6eaeda951b478092a213b", 6711, 0),
+        new("Data/ArteaRegions.rb", "6f48f5366334a6923d3f2d645b84447ce2ab7b539c8bd3e702a774b9050eb25b", 1574, 0),
+        new("Data/ArteaStreets.rb", "bdd7e78eada1f43e49a5d08a1ab39298c2d7e67d24a2c6e73c54fd852bdf9550", 4563, 0),
+        new("Data/ArteaSupplies.rb", "f5f98575cb8fcd1e2615a85c3498d6fa4588c41f17eb1d281231b16aa44c8745", 37281, 0),
+        new("Data/ArteaTownAtlas.rb", "78d7696b5ce2ca00ea6184e4c550c24aa973477c6001c0b9abb0ad52381fc2a3", 14114, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
     static string Journal => Path.Combine(Library.Root, "assets.pending.json");
@@ -100,6 +107,27 @@ static class AssetUpdates
         App.Log("restored previous assets");
     }
 
+    // Revision 4 packs hundreds of small images into one immutable delta.
+    // Never interpret archive names as paths. Only stage the signed catalog's hashes.
+    static async Task FetchBundle(HttpClient client, List<Entry> todo, string stage)
+    {
+        var items = todo.Where(e => e.Release == 4 && e.Size > 0).DistinctBy(e => e.Sha256).ToArray();
+        if (items.Length == 0) return;
+        string file = Path.Combine(stage, "revision4.zip");
+        await Fetch(client, new Entry("revision4", "487b94c176ab87fb975f2f5f0dee3daeaf909d87a78ff1a360df76dcde472392", 3064623, 4), file);
+        using var zip = ZipFile.OpenRead(file);
+        foreach (var e in items)
+        {
+            var item = zip.GetEntry(e.Sha256 + ".dat");
+            if (item == null || item.Length != e.Size) throw new InvalidDataException("변경 파일 크기 오류");
+            string output = Path.Combine(stage, e.Sha256);
+            using (var input = item.Open())
+            using (var dest = File.Create(output)) await input.CopyToAsync(dest);
+            if (new FileInfo(output).Length != e.Size || !Library.Hash(output).Equals(e.Sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("변경 파일 검증 실패");
+        }
+    }
+
     static async Task Fetch(HttpClient client, Entry e, string output)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
@@ -134,7 +162,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 3) throw new InvalidDataException("1.0.5 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
+        if (index.Revision < 4) throw new InvalidDataException("1.0.6 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
@@ -163,6 +191,7 @@ static class AssetUpdates
         Directory.CreateDirectory(stage);
         try
         {
+            await FetchBundle(client, todo, stage);
             int done=0;
             foreach (var e in todo.Where(e => e.Size > 0))
             {
