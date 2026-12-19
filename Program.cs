@@ -78,7 +78,7 @@ sealed class Launcher : Form
         play.Font = new Font(Font, FontStyle.Bold);
         Controls.AddRange([status, play,
             new Label { Text="made by 김든든", ForeColor=Color.Silver, Bounds=new(32,289,250,27) },
-            new Label { Text="v" + App.Version, ForeColor=gold, TextAlign=ContentAlignment.TopRight, Bounds=new(337,289,159,27) }]);
+            new Label { Text="런처 " + App.Version, ForeColor=gold, TextAlign=ContentAlignment.TopRight, Bounds=new(337,289,159,27) }]);
         Shown += async (_,_) => await Run(async report => {
             await Task.Run(Library.Sync);
             try { await Task.Run(() => App.Update(report, true)); }

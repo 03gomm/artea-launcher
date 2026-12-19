@@ -14,16 +14,19 @@ static class AssetUpdates
     // The signed art catalog may never provide or override executable code.
     static readonly Entry[] GameFiles = [
         new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
-        new("Data/ArteaDeparture.rb", "6f7dd10a1a43ad451fb8cb2492cdc76977bcf60daf049aea7b8ce0c188a4517f", 60828, 0),
+        new("Data/ArteaDeparture.rb", "683fb9987b112b4e713ed9adc46f182d557917db9c429472f0611abdeb64d977", 62179, 0),
         new("Data/ArteaFieldExpansion.rb", "34994ee2a71a40bcc7cb35139debd333886dc7cae547ae1335d19329f18b0817", 5479, 0),
         new("Data/ArteaGuide.rb", "6a9c960c074f7d812b4aa63c2bb1199b4e868583bc61e2033664a2edf5c26ca2", 15416, 0),
         new("Data/ArteaKorean.rb", "966a609d5e44c5dd9deb534f610f8ffa4d48a7ef97b6a370742d4bccf2f8230b", 5537, 0),
         new("Data/ArteaLeague.rb", "a80d241b926243dc0113df1894a5dc6d02e903b66a9f9ec3bbe2ebe971ce8aff", 20713, 0),
         new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
         new("Data/ArteaPokegear.rb", "9fb16aca46cc599bef35b057f421af57537f27c96db6eaeda951b478092a213b", 6711, 0),
+        new("Data/ArteaPwt.rb", "fae72e830feecf1e20ddd23009ca69cc932fabf77f2e8c6d0efe2ded3051ec23", 9340, 0),
+        new("Data/ArteaPwtField.rb", "981fb98c90019d08401a54d85d6b0f6dd046670cb4dd9532c5eaa9f382f5ec96", 3709, 0),
         new("Data/ArteaRegions.rb", "6f48f5366334a6923d3f2d645b84447ce2ab7b539c8bd3e702a774b9050eb25b", 1574, 0),
         new("Data/ArteaStreets.rb", "bdd7e78eada1f43e49a5d08a1ab39298c2d7e67d24a2c6e73c54fd852bdf9550", 4563, 0),
         new("Data/ArteaSupplies.rb", "f5f98575cb8fcd1e2615a85c3498d6fa4588c41f17eb1d281231b16aa44c8745", 37281, 0),
+        new("Data/ArteaTournament.rb", "f8261fc788086313c4b97b35f20764606678996b677b59135f217a20ea7a0e3b", 9902, 0),
         new("Data/ArteaTownAtlas.rb", "78d7696b5ce2ca00ea6184e4c550c24aa973477c6001c0b9abb0ad52381fc2a3", 14114, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
@@ -162,7 +165,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 4) throw new InvalidDataException("1.0.6 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
+        if (index.Revision < 6) throw new InvalidDataException("1.0.6 PWT 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);

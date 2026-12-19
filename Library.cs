@@ -11,7 +11,7 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
-    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt);
     internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
     static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
@@ -33,7 +33,11 @@ static class Library
         foreach (var (key,hash) in Compat.Base105) patched[key]=hash;
         var latest = new Dictionary<string,string>(patched);
         foreach (var (key,hash) in Compat.Base106) latest[key]=hash;
-        var possible = new List<Dictionary<string,string>> {original,current,patched,latest};
+        var residents = new Dictionary<string,string>(latest);
+        foreach (var (key,hash) in Compat.Residents) residents[key]=hash;
+        var pwt = new Dictionary<string,string>(residents);
+        foreach (var (key,hash) in Compat.Pwt) pwt[key]=hash;
+        var possible = new List<Dictionary<string,string>> {original,current,patched,latest,residents,pwt};
         var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
@@ -52,9 +56,9 @@ static class Library
             foreach (var name in candidates)
             {
                 string key=Key(name);
-                if (!latest.ContainsKey(key)) continue;
+                if (!pwt.ContainsKey(key)) continue;
                 if (!seen.Add(key)) throw new InvalidDataException("배포본에 중복된 파일이 있습니다. " + name);
-                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / latest.Count}%");
+                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / pwt.Count}%");
                 var target = Path.Combine(stage, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 using var input = zip == null ? File.OpenRead(Path.Combine(folder, name)) :
