@@ -14,6 +14,8 @@ static class AssetUpdates
     static readonly Entry[] GameFiles = [
         new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
         new("Data/ArteaDeparture.rb", "d7ab464b6b9df151839e635d12d29e5730d0d6d3fe11f6af2d134a8f2f8df0c6", 58117, 0),
+        new("Data/ArteaLeague.rb", "a80d241b926243dc0113df1894a5dc6d02e903b66a9f9ec3bbe2ebe971ce8aff", 20713, 0),
+        new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
         new("Data/ArteaRegions.rb", "fa11cb56fd83ac90397f6b5e079b10628a03dfde8308257c94103eedd54785f9", 1574, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
@@ -131,6 +133,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
+        if (index.Revision < 2) throw new InvalidDataException("새 설산 지도 목록을 기다리고 있습니다. 잠시 후 다시 시도해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
