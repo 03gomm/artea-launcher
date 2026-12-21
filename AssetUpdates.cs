@@ -14,24 +14,28 @@ static class AssetUpdates
     // The signed art catalog may never provide or override executable code.
     static readonly Entry[] GameFiles = [
         new("Data/ArteaAirportGuest.rb", "38483bd288250c999557f219303706f5f4594b13e380d83a1783bdcf5c5fc0d2", 6732, 0),
-        new("Data/ArteaBackcountry.rb", "7f8fdcc5dc2e588d5bc2e2027f784eaf87e43270edc2ecefdab9abe2c5b35528", 13856, 0),
+        new("Data/ArteaBackcountry.rb", "e7547b9a568657f58b66c53ee3a53c05955408f196f37c9445f5558bf02f0752", 14053, 0),
+        new("Data/ArteaCaveFinds.rb", "940aeb5c314429abb6046dc9b11f8a7d1dbbf7f92b361d5d2598ed25b86e3be0", 1438, 0),
         new("Data/ArteaDeparture.rb", "683fb9987b112b4e713ed9adc46f182d557917db9c429472f0611abdeb64d977", 62179, 0),
         new("Data/ArteaDispatch.rb", "6b5c966c01cf4d52e3d63bfbb12577569fbede23a17d1d960ad7a5bba01877dd", 8911, 0),
-        new("Data/ArteaFieldExpansion.rb", "34994ee2a71a40bcc7cb35139debd333886dc7cae547ae1335d19329f18b0817", 5479, 0),
-        new("Data/ArteaGuide.rb", "6a9c960c074f7d812b4aa63c2bb1199b4e868583bc61e2033664a2edf5c26ca2", 15416, 0),
+        new("Data/ArteaFerroGym.rb", "ad30bdcbd6eed6af6203d5bde12e77904518b3256d96dfc39205f8e186b6d9b0", 7048, 0),
+        new("Data/ArteaFieldExpansion.rb", "df4fecd92ed526238b51417392c87f357a903527f121f94e5ba991bf18d61101", 5792, 0),
+        new("Data/ArteaGuide.rb", "61ef61bef24e1725a3aa5e30c32ed8070a810412502a4f44333b4e46f526529b", 16331, 0),
+        new("Data/ArteaGymCouriers.rb", "a4362123e7613c35b215ecaf1150260b074ad6a6a9ad7985ba1884fa2b363792", 3824, 0),
+        new("Data/ArteaGyms.rb", "de6103c58366932f8f98f6e4edf632cc879ccdc05a7468b00a17eb1d632c86ce", 10636, 0),
         new("Data/ArteaKorean.rb", "966a609d5e44c5dd9deb534f610f8ffa4d48a7ef97b6a370742d4bccf2f8230b", 5537, 0),
-        new("Data/ArteaLeague.rb", "afecbe970fee27b61c06753faee78515a2144affbb1651d158c5163e73d9162e", 21731, 0),
+        new("Data/ArteaLeague.rb", "ce59b41d9183a82a767a1b3df410c1faa40184e840d79d8d8028b1df3a7e59b0", 23055, 0),
         new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
         new("Data/ArteaPokegear.rb", "9fb16aca46cc599bef35b057f421af57537f27c96db6eaeda951b478092a213b", 6711, 0),
         new("Data/ArteaPwt.rb", "fae72e830feecf1e20ddd23009ca69cc932fabf77f2e8c6d0efe2ded3051ec23", 9340, 0),
         new("Data/ArteaPwtField.rb", "981fb98c90019d08401a54d85d6b0f6dd046670cb4dd9532c5eaa9f382f5ec96", 3709, 0),
         new("Data/ArteaRegions.rb", "6f48f5366334a6923d3f2d645b84447ce2ab7b539c8bd3e702a774b9050eb25b", 1574, 0),
         new("Data/ArteaRival.rb", "f24ca7101f6cdaa92b0defb93a141e147805c2b34b09df9bc1a5d1c4fa544469", 12579, 0),
-        new("Data/ArteaStreets.rb", "d028e91172ce9b94a39a1ff0451abf6ed116daadbcd1636083cced588896568d", 4599, 0),
+        new("Data/ArteaStreets.rb", "fe420d4278a678d3ba6189509e439b794d2565fce309075aab9639c70e58714c", 8819, 0),
         new("Data/ArteaSupplies.rb", "aab005c7d5fbdeb15bb7586d1005931bd34c2f821189ad32f4d2219a8d05e8a2", 37471, 0),
         new("Data/ArteaTournament.rb", "f8261fc788086313c4b97b35f20764606678996b677b59135f217a20ea7a0e3b", 9902, 0),
         new("Data/ArteaTownAtlas.rb", "78d7696b5ce2ca00ea6184e4c550c24aa973477c6001c0b9abb0ad52381fc2a3", 14114, 0),
-        new("Data/ArteaTrailEdges.rb", "38e181678388ae14875c6304fce2583cf8bc7d88e7277d7a83ebc576bba6df15", 6969, 0)
+        new("Data/ArteaTrailEdges.rb", "539580aab903ced62482e5e6aa84a111abd110a6ada2e37f56b8505c650e6683", 11958, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
     static string Journal => Path.Combine(Library.Root, "assets.pending.json");
@@ -169,7 +173,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 7) throw new InvalidDataException("1.0.7 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
+        if (index.Revision < 8) throw new InvalidDataException("1.0.8 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
