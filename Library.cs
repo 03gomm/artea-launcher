@@ -11,7 +11,7 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
-    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108, Dictionary<string,string> Trainer109);
     internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
     static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
@@ -41,7 +41,9 @@ static class Library
         foreach (var (key,hash) in Compat.Field107) field[key]=hash;
         var world = new Dictionary<string,string>(field);
         foreach (var (key,hash) in Compat.World108) world[key]=hash;
-        var possible = new List<Dictionary<string,string>> {original,current,patched,latest,residents,pwt,field,world};
+        var trainers = new Dictionary<string,string>(world);
+        foreach (var (key,hash) in Compat.Trainer109) trainers[key]=hash;
+        var possible = new List<Dictionary<string,string>> {original,current,patched,latest,residents,pwt,field,world,trainers};
         var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
@@ -60,9 +62,9 @@ static class Library
             foreach (var name in candidates)
             {
                 string key=Key(name);
-                if (!world.ContainsKey(key)) continue;
+                if (!trainers.ContainsKey(key)) continue;
                 if (!seen.Add(key)) throw new InvalidDataException("배포본에 중복된 파일이 있습니다. " + name);
-                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / world.Count}%");
+                if ((i++ % 100) == 0) report.Report($"본편 확인 중   {100 * i / trainers.Count}%");
                 var target = Path.Combine(stage, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 using var input = zip == null ? File.OpenRead(Path.Combine(folder, name)) :

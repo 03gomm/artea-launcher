@@ -22,7 +22,7 @@ static class AssetUpdates
         new("Data/ArteaFieldExpansion.rb", "df4fecd92ed526238b51417392c87f357a903527f121f94e5ba991bf18d61101", 5792, 0),
         new("Data/ArteaGuide.rb", "61ef61bef24e1725a3aa5e30c32ed8070a810412502a4f44333b4e46f526529b", 16331, 0),
         new("Data/ArteaGymCouriers.rb", "a4362123e7613c35b215ecaf1150260b074ad6a6a9ad7985ba1884fa2b363792", 3824, 0),
-        new("Data/ArteaGyms.rb", "de6103c58366932f8f98f6e4edf632cc879ccdc05a7468b00a17eb1d632c86ce", 10636, 0),
+        new("Data/ArteaGyms.rb", "90525b730c3e6cdb4a018c6c5390d745f439593ca0e7f48c52b2d1c960bbc492", 11099, 0),
         new("Data/ArteaKorean.rb", "966a609d5e44c5dd9deb534f610f8ffa4d48a7ef97b6a370742d4bccf2f8230b", 5537, 0),
         new("Data/ArteaLeague.rb", "ce59b41d9183a82a767a1b3df410c1faa40184e840d79d8d8028b1df3a7e59b0", 23055, 0),
         new("Data/ArteaMarmo25D.rb", "3647f67f937a5fcf8f13d0e5d23f2cda4ff0a5652101e91ec9be9194e3662d72", 14837, 0),
@@ -35,7 +35,9 @@ static class AssetUpdates
         new("Data/ArteaSupplies.rb", "aab005c7d5fbdeb15bb7586d1005931bd34c2f821189ad32f4d2219a8d05e8a2", 37471, 0),
         new("Data/ArteaTournament.rb", "f8261fc788086313c4b97b35f20764606678996b677b59135f217a20ea7a0e3b", 9902, 0),
         new("Data/ArteaTownAtlas.rb", "78d7696b5ce2ca00ea6184e4c550c24aa973477c6001c0b9abb0ad52381fc2a3", 14114, 0),
-        new("Data/ArteaTrailEdges.rb", "539580aab903ced62482e5e6aa84a111abd110a6ada2e37f56b8505c650e6683", 11958, 0)
+        new("Data/ArteaTrailEdges.rb", "539580aab903ced62482e5e6aa84a111abd110a6ada2e37f56b8505c650e6683", 11958, 0),
+        new("Data/ArteaTrainerAI.rb", "d82df6870094c80b45efe76fd871aa6f296f50b571419ee54d606d41dc53bb17", 27476, 0),
+        new("Data/ArteaTrainerCoverage.rb", "96bbe25cf9800bb0ccc05675f70f4f970f77ec026d1fc9e82f4031938c9bea82", 17705, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
     static string Journal => Path.Combine(Library.Root, "assets.pending.json");
