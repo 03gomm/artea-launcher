@@ -18,7 +18,7 @@ static class AssetUpdates
         new("Data/ArteaBackcountry.rb", "5066a0a952ca9833212dcaaae8c96c311e7bb60830c4c6eff890727dc20a8b87", 27393, 0),
         new("Data/ArteaBattleAudio.rb", "c59cd41448561af6624845d51bfcea102e2d55bdfb69bbd0355dbaa588869816", 10741, 0),
         new("Data/ArteaBattleForms.rb", "a5eb985a9c704877bbaf957198d79aacccc877dd9d372028ca8af4e90bc10588", 19321, 0),
-        new("Data/ArteaBattlePresentation.rb", "3a979519f13f81150ef18f53fa535f996b1d889dc4239999cf1bf8913d4cf338", 17765, 0),
+        new("Data/ArteaBattlePresentation.rb", "791cfccda93779dc1d172f21d1e92793324148901d1d5c2cdee7e9ae4690d4dc", 20029, 0),
         new("Data/ArteaCaveFinds.rb", "940aeb5c314429abb6046dc9b11f8a7d1dbbf7f92b361d5d2598ed25b86e3be0", 1438, 0),
         new("Data/ArteaDeparture.rb", "c17838477800e43cd998303590694921539740d3c1314fa9fb46c9b54f4cd7ce", 63667, 0),
         new("Data/ArteaDispatch.rb", "6b5c966c01cf4d52e3d63bfbb12577569fbede23a17d1d960ad7a5bba01877dd", 8911, 0),
@@ -44,7 +44,7 @@ static class AssetUpdates
         new("Data/ArteaRegions.rb", "8fe7c352bafcffe2f6401cdbf506a00f1be195302d810ff4c38f7dc0764e81d5", 1574, 0),
         new("Data/ArteaRival.rb", "fbd03b79a9a7704dc3570c92fb34bdb75c8afe8ab1f7ab8094a16e16fb38fade", 12585, 0),
         new("Data/ArteaRoadBattles.rb", "2db2410e9238ebd05c50f295b5d797bd157b529962e1974ea6076290cc5ddd32", 27896, 0),
-        new("Data/ArteaSkySeal.rb", "b235b7060ea6753f2e13f9c796fbed621761fa78f545f078995c428452396334", 23584, 0),
+        new("Data/ArteaSkySeal.rb", "6ddaf050482bc5149376d3ae6480d259f676533509fe96857494e613b18c1f49", 25345, 0),
         new("Data/ArteaStreets.rb", "1e9c60fc5a9e7a6e5b602fa7db6357fed4b25d5cafaaf55127334506798622f2", 10841, 0),
         new("Data/ArteaSupplies.rb", "248409ca989583b72b9e261408c5698cf03c45f4b8c9dbec9966ea8dead177a0", 43001, 0),
         new("Data/ArteaTournament.rb", "e285a2fa0213c799a5769d0482baa3801514bee14bd888dca437b7e7807e92b3", 42057, 0),
@@ -190,7 +190,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 10) throw new InvalidDataException("1.0.11 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
+        if (index.Revision < 11) throw new InvalidDataException("1.0.11 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
