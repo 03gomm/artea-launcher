@@ -11,7 +11,7 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
-    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108, Dictionary<string,string> Trainer109, Dictionary<string,string>[] StreetBuilds);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108, Dictionary<string,string> Trainer109, Dictionary<string,string>[] StreetBuilds, Dictionary<string,string> Update111);
     internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
     static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
@@ -49,9 +49,12 @@ static class Library
             foreach (var (key, hash) in delta) build[key] = hash;
             return build;
         }).ToArray();
-        var finalBuild = streets[^1];
+        var release111 = new Dictionary<string,string>(streets[^1]);
+        foreach (var (key, hash) in Compat.Update111) release111[key] = hash;
+        var finalBuild = release111;
         var possible = new List<Dictionary<string,string>> {original,current,patched,latest,residents,pwt,field,world,trainers};
         possible.AddRange(streets);
+        possible.Add(release111);
         var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;
         string folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
