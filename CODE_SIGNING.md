@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Launcher version 1.0.15 for game 1.0.13 uses a self-signed test certificate.** It is not publicly trusted. Do not install a root certificate or disable Windows security for this release. Artea Launcher is seeking eligibility for the free SignPath Foundation program. Approval has not been granted. The following credit applies only to future releases explicitly marked as signed through the program.
+**Launcher version 1.0.16 for game 1.0.14 uses a self-signed test certificate.** It is not publicly trusted. Do not install a root certificate or disable Windows security for this release. Artea Launcher is seeking eligibility for the free SignPath Foundation program. Approval has not been granted. The following credit applies only to future releases explicitly marked as signed through the program.
 
 > Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
 
