@@ -11,7 +11,7 @@ static class Library
     static readonly string VersionFile = Path.Combine(Root, "logic.version");
     static readonly string Reports = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Artea - Marmo");
     internal static bool Ready => File.Exists(Game);
-    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108, Dictionary<string,string> Trainer109, Dictionary<string,string>[] StreetBuilds, Dictionary<string,string> Update111, Dictionary<string,string> Fix111, Dictionary<string,string> Update112, Dictionary<string,string> Update113, Dictionary<string,string> Update114);
+    internal record Catalog(Dictionary<string,string> Base104, Dictionary<string,string> Base105, Dictionary<string,string> Base106, Dictionary<string,string> Residents, Dictionary<string,string> Pwt, Dictionary<string,string> Field107, Dictionary<string,string> World108, Dictionary<string,string> Trainer109, Dictionary<string,string>[] StreetBuilds, Dictionary<string,string> Update111, Dictionary<string,string> Fix111, Dictionary<string,string> Update112, Dictionary<string,string> Update113, Dictionary<string,string> Update114, Dictionary<string,string> Update115);
     internal static readonly Catalog Compat = JsonSerializer.Deserialize<Catalog>(App.Resource("compatibility"))!;
     static string Key(string name) => Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(name)));
     internal static string Hash(string path)
@@ -57,14 +57,17 @@ static class Library
         foreach (var (key, hash) in Compat.Update112) release112[key] = hash;
         var release113 = new Dictionary<string,string>(release112);
         foreach (var (key, hash) in Compat.Update113) release113[key] = hash;
-        var finalBuild = new Dictionary<string,string>(release113);
-        foreach (var (key, hash) in Compat.Update114) finalBuild[key] = hash;
+        var release114 = new Dictionary<string,string>(release113);
+        foreach (var (key, hash) in Compat.Update114) release114[key] = hash;
+        var finalBuild = new Dictionary<string,string>(release114);
+        foreach (var (key, hash) in Compat.Update115) finalBuild[key] = hash;
         var possible = new List<Dictionary<string,string>> {original,current,patched,latest,residents,pwt,field,world,trainers};
         possible.AddRange(streets);
         possible.Add(release111);
         possible.Add(hotfix);
         possible.Add(release112);
         possible.Add(release113);
+        possible.Add(release114);
         possible.Add(finalBuild);
         var seen = new HashSet<string>();
         using var zip = path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? ZipFile.OpenRead(path) : null;

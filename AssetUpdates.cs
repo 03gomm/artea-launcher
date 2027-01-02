@@ -21,16 +21,17 @@ static class AssetUpdates
         new("Data/ArteaBattlePresentation.rb", "7e558337a86b1308e961f35e21ccdca72b4d54fd70aec6cb3e9216fa2fecb82b", 20216, 0),
         new("Data/ArteaCaveFinds.rb", "940aeb5c314429abb6046dc9b11f8a7d1dbbf7f92b361d5d2598ed25b86e3be0", 1438, 0),
         new("Data/ArteaDeparture.rb", "23f3bfa782fa07909f14180d4fd51fe5c7393a214c76e84992cbab543465f81f", 63658, 0),
+        new("Data/ArteaDiscovery.rb", "3a651180ae302ee34271de2d4369193d38e69f950bf3820fd94c0d421dad37e5", 6754, 0),
         new("Data/ArteaDispatch.rb", "90fa1abf8cec13a5ab23bcde848a162b6bf248e23b78cc5add5050bd5f98b968", 8809, 0),
         new("Data/ArteaFerroGym.rb", "ad30bdcbd6eed6af6203d5bde12e77904518b3256d96dfc39205f8e186b6d9b0", 7048, 0),
         new("Data/ArteaFieldExpansion.rb", "97ffccaf1446fa210cf52117b70f7f40b92b8c4dbda58a4c19ccaf251b800f90", 5807, 0),
         new("Data/ArteaFinale.rb", "9f9b6815bbf46f1ad1f79fc81c9824a834d02f9b5489a05ab3d950a06d2d1656", 12769, 0),
         new("Data/ArteaFormEffects.rb", "7b8e7c79e120ba4a48d705e28f5b39f5230b9ebc830dde29c44a13dd23bd3dd4", 12341, 0),
-        new("Data/ArteaGuide.rb", "f46a1d468f08264783b26a25e3a96b183750b5bb1f906925ca6ccb2ae5d0bb34", 17710, 0),
+        new("Data/ArteaGuide.rb", "51fde26970628b9192bef1d9c18962252dde43512668477e333cb204889aa80d", 20573, 0),
         new("Data/ArteaGymCouriers.rb", "0037528297eb0134ab57d415e9f3f8eec6f61056d058259326cfa42c670ebb0b", 3841, 0),
         new("Data/ArteaGymGimmicks.rb", "51ed26db5018a50f517e20fa38cf0ccacc444c0fd07381953e56be7b7039ff33", 29607, 0),
         new("Data/ArteaGyms.rb", "90525b730c3e6cdb4a018c6c5390d745f439593ca0e7f48c52b2d1c960bbc492", 11099, 0),
-        new("Data/ArteaKorean.rb", "966a609d5e44c5dd9deb534f610f8ffa4d48a7ef97b6a370742d4bccf2f8230b", 5537, 0),
+        new("Data/ArteaKorean.rb", "46d2f1b31653af52f5760ec6efc57880650e5fd691d123359494a575bf280825", 5871, 0),
         new("Data/ArteaLeague.rb", "42cd0fa72542ebf063ded12931b91344923828f7cb7fcb9c923db0d51a24eea6", 23964, 0),
         new("Data/ArteaLegendaryResearch.rb", "423cc061a83cda8d74621663df167277c19d22c61afbc14ac5d37087be854587", 16085, 0),
         new("Data/ArteaMarmo25D.rb", "eb814768f6d48015af1141da090d984c33a900953d1b60e6d86bd9638bd6c47a", 16713, 0),
@@ -43,24 +44,25 @@ static class AssetUpdates
         new("Data/ArteaPlayerGimmicks.rb", "87636632aa8ad3ad04ad6399f6ed28db2e079302bea0638062cdd176e7cb69ee", 27479, 0),
         new("Data/ArteaPokegear.rb", "9fb16aca46cc599bef35b057f421af57537f27c96db6eaeda951b478092a213b", 6711, 0),
         new("Data/ArteaPostgame.rb", "31e440d2722b202b86bdff0c005fd8b07c68384ab0e8778fcabf899ca97f2515", 37620, 0),
-        new("Data/ArteaProfessorGifts.rb", "224001d9a25ffc050cba58cb6045f0bb8067919998d4e5b6606e8ea75fcf9ee5", 10273, 0),
+        new("Data/ArteaProfessorGifts.rb", "8f82fa4048b220e2665d32c4e1014d1825be28f0a413859fe684b3f57a579961", 10412, 0),
         new("Data/ArteaPwt.rb", "1d274bf1ff79fa8f15d0be148000ec51a0e1bc661d0877d356f283af72511cab", 15228, 0),
         new("Data/ArteaPwtField.rb", "981fb98c90019d08401a54d85d6b0f6dd046670cb4dd9532c5eaa9f382f5ec96", 3709, 0),
-        new("Data/ArteaRegions.rb", "8fe7c352bafcffe2f6401cdbf506a00f1be195302d810ff4c38f7dc0764e81d5", 1574, 0),
+        new("Data/ArteaRegions.rb", "56240fb3d4d387ddc2053a52d196891c1be8b3dac616595a1e9478836064728c", 1677, 0),
         new("Data/ArteaRiftEncounters.rb", "ffff8ef4dd926fa719dee925f1fc87869827e60ba6e03acea15cb0c8a2df12fa", 6779, 0),
         new("Data/ArteaRival.rb", "fbd03b79a9a7704dc3570c92fb34bdb75c8afe8ab1f7ab8094a16e16fb38fade", 12585, 0),
         new("Data/ArteaRoadBattles.rb", "2db2410e9238ebd05c50f295b5d797bd157b529962e1974ea6076290cc5ddd32", 27896, 0),
         new("Data/ArteaSignatureItems.rb", "2af548465ef59fd59a0a54205bbdb53736f9f564efc6ee40cac7c6b25249d969", 10543, 0),
-        new("Data/ArteaSkySeal.rb", "d7a43da0bbc7e781ea1f7c507a1c57a4d5ffeb8dc5bbfb4eab186988203d052a", 24999, 0),
+        new("Data/ArteaSkySeal.rb", "0352b7bbab58750345fdcf788417d93de914b9f81b145bbab0693b90049eed3a", 24956, 0),
         new("Data/ArteaSnowSummit.rb", "3f907e52723a3b222d1d151c72144648476d5b6b88fe607af9864c99b4017c6e", 3566, 0),
         new("Data/ArteaStreets.rb", "1e9c60fc5a9e7a6e5b602fa7db6357fed4b25d5cafaaf55127334506798622f2", 10841, 0),
-        new("Data/ArteaSupplies.rb", "248409ca989583b72b9e261408c5698cf03c45f4b8c9dbec9966ea8dead177a0", 43001, 0),
-        new("Data/ArteaTournament.rb", "b32c6070cf1e5b37dfc18a4a6403be8d964ab00296ac39b5d10d2ba29157585c", 42308, 0),
+        new("Data/ArteaSupplies.rb", "a5b86d21e23c28e7e47c3cc9d98d36c3224a82f02780d463e61093825ddf1071", 47621, 0),
+        new("Data/ArteaTournament.rb", "3b65b82ef425aaa2c42ced2a0301e2fd0334ef01336414e4fe9287aabcdadb47", 42800, 0),
         new("Data/ArteaTownAtlas.rb", "517fcfd1e66dae23e4c0102590b47b350731c9d76663e9ec836b447d5de2c73a", 14742, 0),
         new("Data/ArteaTrailEdges.rb", "fb2f4d2d5ac4be11ecf1c012d90cc6651a4bae05d56266ce0eb44b4a7132000d", 12904, 0),
         new("Data/ArteaTrainerAI.rb", "695f430aee9c91e7b99aa3dfd89c6ef218aafaeb5260be77869d904c3f2f1d9a", 48682, 0),
         new("Data/ArteaTrainerCoverage.rb", "96bbe25cf9800bb0ccc05675f70f4f970f77ec026d1fc9e82f4031938c9bea82", 17705, 0),
-        new("Data/ArteaWayfinding.rb", "ec6f1fad06c09a09258452b4a74b1988e31b113b3ddfb05b989e17dec9c40ad6", 6935, 0)
+        new("Data/ArteaWayfinding.rb", "ec6f1fad06c09a09258452b4a74b1988e31b113b3ddfb05b989e17dec9c40ad6", 6935, 0),
+        new("Data/Scripts.rxdata", "e824f301d78509fddae43dd9ba582c6066dd77e5bf774f97492a8c4149603173", 1080055, 0)
     ];
     static string State => Path.Combine(Library.Root, "assets.signed.json");
     static string Journal => Path.Combine(Library.Root, "assets.pending.json");
@@ -106,7 +108,8 @@ static class AssetUpdates
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var e in index.Files)
         {
-            if (e.Path.EndsWith(".rb",StringComparison.OrdinalIgnoreCase) || !seen.Add(Target(e.Path)) || e.Size is < 0 or > 268435456 || e.Release < 1 || e.Release > index.Revision ||
+            if (GameFiles.Any(g => string.Equals(g.Path,e.Path,StringComparison.OrdinalIgnoreCase)) ||
+                e.Path.EndsWith(".rb",StringComparison.OrdinalIgnoreCase) || !seen.Add(Target(e.Path)) || e.Size is < 0 or > 268435456 || e.Release < 1 || e.Release > index.Revision ||
                 (e.Size == 0 ? e.Sha256 != "" : !Regex.IsMatch(e.Sha256, @"\A[0-9a-f]{64}\z")))
                 throw new InvalidDataException("에셋 목록 오류");
         }
@@ -198,7 +201,7 @@ static class AssetUpdates
         progress.Report("게임 데이터와 에셋을 확인하고 있습니다.");
         byte[] raw = await client.GetByteArrayAsync($"https://raw.githubusercontent.com/{Repo}/main/desktop/assets.json?t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()}");
         var index = Read(raw);
-        if (index.Revision < 14) throw new InvalidDataException("1.0.14 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
+        if (index.Revision < 15) throw new InvalidDataException("1.0.15 게임 데이터가 아직 준비되지 않았습니다. 잠시 후 다시 확인해 주세요.");
         if (File.Exists(State))
         {
             var prior = File.ReadAllBytes(State);
